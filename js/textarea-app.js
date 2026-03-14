@@ -30,6 +30,9 @@ export function initEditorApp({ editorSelector, linkQrSelector, linkMdSelector }
     if ((e.metaKey || e.ctrlKey) && e.key === '?') {
       e.preventDefault()
       toggleHelp()
+    } else if ((e.metaKey || e.ctrlKey) && e.key === 'r') {
+      e.preventDefault()
+      location.href = '/md' + location.hash
     } else if ((e.metaKey || e.ctrlKey) && e.key === 'q') {
       e.preventDefault()
       linkQr?.click()
