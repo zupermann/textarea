@@ -1,56 +1,360 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* CSS Custom Properties for Theming */
+:root {
+  /* Light mode colors */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --text-primary: #161616;
+  --text-secondary: #595959;
+  --border-color: #e5e5e5;
+  --accent-color: #0066cc;
+  --focus-ring: rgba(0, 102, 204, 0.4);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #000000;
+    --bg-secondary: #111111;
+    --text-primary: #ffffff;
+    --text-secondary: #a3a3a3;
+    --border-color: #333333;
+    --accent-color: #4da3ff;
+    --focus-ring: rgba(77, 163, 255, 0.4);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.5);
   }
-  
-  html {
-    color-scheme: light dark;
-    background-color: #fff;
-    color: #161616;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-  @media (prefers-color-scheme: dark) {
-    html {
-      background-color: #000;
-      color: #fff;
-    }
-  }
-  
-  /* centered plain links */
+}
+
+/* Header with improved styling */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 12px 18px;
+  background-color: var(--bg-primary);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  user-select: none;
+  transition: box-shadow var(--transition-fast);
+}
+
+header:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+header a,
+header button {
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  transition: all var(--transition-fast);
+  text-underline-offset: 4px;
+}
+
+header a:hover,
+header button:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+}
+
+header a:focus-visible,
+header button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* Help button styling */
+header button#help-btn {
+  font-family: monospace;
+  font-size: 16px;
+  min-width: 32px;
+}
+
+/* Main editor article */
+article {
+  outline: none;
+  padding: 24px max(24px, calc(50vw - 400px)) 48px;
+  width: 100%;
+  min-height: 100vh;
+  font: 18px / 1.6 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+  tab-size: 4;
+  text-rendering: optimizeLegibility;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+article:focus-visible {
+  outline: none;
+}
+
+/* Custom scrollbar */
+article::-webkit-scrollbar {
+  width: 10px;
+}
+
+article::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+article::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--bg-primary);
+}
+
+article::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+/* Keyboard key styling */
+.kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.kbd::after {
+  content: attr(data-key);
+}
+
+/* Modal backdrop */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-normal), visibility var(--transition-normal);
+}
+
+.modal-backdrop[open] {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Help dialog */
+#help-dialog {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  padding: 0;
+  max-width: 520px;
+  width: 100%;
+  max-height: 80vh;
+  overflow: hidden;
+  transform: scale(0.95) translateY(-10px);
+  opacity: 0;
+  transition: transform var(--transition-normal), opacity var(--transition-normal);
+}
+
+.modal-backdrop[open] #help-dialog {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+#help-dialog::backdrop {
+  background: transparent;
+}
+
+#help-dialog[open] {
+  display: block;
+}
+
+#help-dialog header {
+  position: relative;
+  top: auto;
+  border-bottom: none;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+#help-dialog header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+#help-dialog .dialog-content {
+  padding: 24px;
+  max-height: calc(80vh - 140px);
+  overflow-y: auto;
+}
+
+/* Help dialog table */
+.shortcuts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.shortcuts-table tbody tr {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.shortcuts-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.shortcuts-table td {
+  padding: 12px 8px;
+  vertical-align: middle;
+}
+
+.shortcuts-table td:first-child {
+  width: 140px;
+}
+
+.shortcuts-table td:first-child .kbd {
+  margin-right: 4px;
+}
+
+.shortcuts-table td:first-child .kbd + .kbd {
+  margin-left: 6px;
+  margin-right: 4px;
+}
+
+.shortcuts-table td:last-child {
+  color: var(--text-secondary);
+}
+
+/* Help dialog footer */
+#help-dialog footer {
+  padding: 16px 24px;
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Print styles */
+@media print {
   header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    padding: 14px 18px 6px;
-    background: inherit;
-    text-align: center;
-    font: 14px / 1.4 system-ui;
-    opacity: 0.8;
-    user-select: none;
+    display: none;
   }
-  
-  header a {
-    color: inherit;
-    text-decoration: none;
-    margin: 0 10px;
-    text-underline-offset: 6px;
+
+  .modal-backdrop {
+    display: none !important;
   }
-  
-  header a:hover {
-    text-decoration: underline;
-  }
-  
+
   article {
-    outline: none;
-    padding: 12px max(18px, calc(50vw - 400px)) 18px;
-    width: 100%;
-    min-height: 100vh;
-    font: 18px / 1.5 system-ui;
-    tab-size: 4;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    white-space: pre-wrap;
-    text-wrap-style: stable;
-    overflow-wrap: break-word;
+    padding: 0;
+    font-size: 12pt;
   }
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  header {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+
+  header a,
+  header button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  article {
+    padding: 16px max(12px, calc(50vw - 200px)) 32px;
+    font-size: 16px;
+  }
+
+  #help-dialog {
+    margin: 16px;
+    max-width: calc(100vw - 32px);
+  }
+
+  .shortcuts-table td {
+    padding: 10px 6px;
+  }
+
+  .shortcuts-table td:first-child {
+    width: auto;
+    min-width: 100px;
+  }
+}
   
