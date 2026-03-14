@@ -129,6 +129,14 @@
   addEventListener('DOMContentLoaded', load)
   addEventListener('hashchange', load)
 
+  addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'm') {
+      e.preventDefault()
+      e.stopPropagation()
+      window.location.href = '/' + location.hash
+    }
+  })
+
   function updateLinks() {
     const hash = location.hash || ''
     document.getElementById('lnk-edit').href = '/' + hash

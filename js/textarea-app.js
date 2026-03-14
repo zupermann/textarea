@@ -1,5 +1,6 @@
 import { debounce } from './utils.js'
 import { installMarkdownHelpers } from './md-helpers.js'
+import { getSelectionRange, replaceRange, setCaretOffsetWithin, isWrappedWith, unwrapText } from './selection.js'
 
 export function initEditorApp({ editorSelector, linkQrSelector, linkMdSelector }) {
   const article = document.querySelector(editorSelector)
@@ -24,9 +25,29 @@ export function initEditorApp({ editorSelector, linkQrSelector, linkMdSelector }
   })
 
   addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+    if (e.isComposing || e.defaultPrevented) return
+
+    if ((e.metaKey || e.ctrlKey) && e.key === '?') {
       e.preventDefault()
-      download()
+      toggleHelp()
+    } else if ((e.metaKey || e.ctrlKey) && e.key === 'm') {
+      e.preventDefault()
+      location.href = '/md' + location.hash
+    } else if ((e.metaKey || e.ctrlKey) && e.key === 'q') {
+      e.preventDefault()
+      linkQr?.click()
+    } else if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
+      e.preventDefault()
+      toggleFormat('**')
+    } else if ((e.metaKey || e.ctrlKey) && e.key === 'i') {
+      e.preventDefault()
+      toggleFormat('*')
+    } else if ((e.metaKey || e.ctrlKey) && e.key === 'e') {
+      e.preventDefault()
+      toggleFormat('`')
+    } else if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+      e.preventDefault()
+      downloadMd()
     }
   })
 
@@ -36,6 +57,57 @@ export function initEditorApp({ editorSelector, linkQrSelector, linkMdSelector }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js')
   }
+
+  // Help panel
+  const helpBtn = document.getElementById('help-btn')
+  const helpBackdrop = document.getElementById('help-backdrop')
+  const helpDialog = document.getElementById('help-dialog')
+
+  // Ensure dialog has role and aria-labelledby (already in HTML)
+  helpDialog.setAttribute('role', 'dialog')
+  helpDialog.setAttribute('aria-labelledby', 'help-title')
+
+  // Button relationship
+  helpBtn?.setAttribute('aria-controls', 'help-dialog')
+
+  let previouslyFocusedElement = null
+
+  function openHelp() {
+    previouslyFocusedElement = document.activeElement
+    helpBackdrop.setAttribute('open', '')
+    helpDialog.showModal()
+    helpBtn.setAttribute('aria-expanded', 'true')
+    // Prevent background scrolling
+    document.body.style.overflow = 'hidden'
+  }
+
+  function closeHelp() {
+    helpBackdrop.removeAttribute('open')
+    helpDialog.close()
+    helpBtn.removeAttribute('aria-expanded')
+    // Restore background scrolling
+    document.body.style.overflow = ''
+    // Return focus to button or previously focused element
+    if (previouslyFocusedElement) {
+      previouslyFocusedElement.focus()
+    } else {
+      helpBtn.focus()
+    }
+  }
+
+  function toggleHelp() {
+    if (helpBackdrop.hasAttribute('open')) closeHelp()
+    else openHelp()
+  }
+
+  helpBtn?.addEventListener('click', (e) => {
+    e.preventDefault()
+    toggleHelp()
+  })
+
+  // Close on Escape (handled via dialog's cancel event)
+  helpDialog.addEventListener('cancel', closeHelp) // ESC triggers cancel
+
 
   function updateLinks() {
     const hash = location.hash || ''
@@ -110,37 +182,29 @@ export function initEditorApp({ editorSelector, linkQrSelector, linkMdSelector }
     return new TextDecoder().decode(buffer)
   }
 
-  async function download() {
+  async function downloadMd() {
     updateTitle()
-    const doc = document.documentElement.cloneNode(true)
-    doc.querySelectorAll('script').forEach(s => s.remove())
-    doc.querySelector('article').removeAttribute('contenteditable')
-    const html = '<!DOCTYPE html>\n' + doc.outerHTML
-
-    if ('showSaveFilePicker' in window) {
-      try {
-        const handle = await showSaveFilePicker({
-          suggestedName: document.title + '.html',
-          types: [{
-            description: 'HTML file',
-            accept: { 'text/html': ['.html'] },
-          }],
-        })
-        const writable = await handle.createWritable()
-        await writable.write(html)
-        await writable.close()
-        return
-      } catch (e) {
-        if (e.name === 'AbortError') return
-      }
-    }
-
-    const blob = new Blob([html], { type: 'text/html' })
+    const markdown = article.textContent
+    const blob = new Blob([markdown], { type: 'text/markdown' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = document.title + '.html'
+    const title = document.title.trim() || 'textarea'
+    a.download = title + '.md'
     a.click()
     URL.revokeObjectURL(url)
   }
+
+  function toggleFormat(delimiter) {
+    const range = getSelectionRange(article)
+    if (!range || range.length === 0) return
+    let text = range.text
+    if (isWrappedWith(text, delimiter)) {
+      text = unwrapText(text, delimiter)
+    } else {
+      text = delimiter + text + delimiter
+    }
+    replaceRange(article, range.start, range.end, text, range.start + text.length)
+  }
+
 }

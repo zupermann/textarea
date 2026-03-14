@@ -11,8 +11,54 @@
 <header>
   <a id="link-qr" href="/qr">QR</a>
   <a id="link-md" href="/md">MD</a>
+  <button id="help-btn" aria-label="Help and keyboard shortcuts">?</button>
 </header>
 
 <article id="editor" contenteditable="plaintext-only" spellcheck></article>
+
+<div id="help-backdrop" class="modal-backdrop" aria-hidden="true">
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <header>
+      <h2 id="help-title">Keyboard Shortcuts</h2>
+    </header>
+    <div class="dialog-content">
+      <table class="shortcuts-table">
+        <tbody>
+          <tr>
+            <td><span class="kbd" data-key="Ctrl/Cmd"></span><span class="kbd" data-key="?"></span></td>
+            <td>Toggle help panel</td>
+          </tr>
+          <tr>
+            <td><span class="kbd" data-key="Ctrl/Cmd"></span><span class="kbd" data-key="M"></span></td>
+            <td>Switch to MD reader view</td>
+          </tr>
+          <tr>
+            <td><span class="kbd" data-key="Ctrl/Cmd"></span><span class="kbd" data-key="Q"></span></td>
+            <td>Open QR code generator</td>
+          </tr>
+          <tr>
+            <td><span class="kbd" data-key="Ctrl/Cmd"></span><span class="kbd" data-key="B"></span></td>
+            <td>Toggle bold formatting</td>
+          </tr>
+          <tr>
+            <td><span class="kbd" data-key="Ctrl/Cmd"></span><span class="kbd" data-key="I"></span></td>
+            <td>Toggle italic formatting</td>
+          </tr>
+          <tr>
+            <td><span class="kbd" data-key="Ctrl/Cmd"></span><span class="kbd" data-key="E"></span></td>
+            <td>Toggle inline code formatting</td>
+          </tr>
+          <tr>
+            <td><span class="kbd" data-key="Ctrl/Cmd"></span><span class="kbd" data-key="S"></span></td>
+            <td>Download as .md file</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer>
+      Press <span class="kbd" data-key="Esc"></span> or click outside to close
+    </footer>
+  </dialog>
+</div>
 
 <script type="module" src="js/main.js"></script>
