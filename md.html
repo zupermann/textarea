@@ -130,9 +130,10 @@
   addEventListener('hashchange', load)
 
   addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'r') {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'm') {
       e.preventDefault()
-      location.href = '/' + location.hash
+      e.stopPropagation()
+      window.location.href = '/' + location.hash
     }
   })
 
